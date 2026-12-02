@@ -62,6 +62,8 @@ This problem of predicting competitive Skate 3 player behavior is one that is co
 
 AI agents generated the bridge between ML and the game. The code that is used to extract data from playsessions and to input the predictions from the model into the actual game was made with the help of Copilot. 
 
+Source Code: https://github.com/jblandin-art/autoskate
+
 ## Works Cited
 
 Géron, Aurélien. “The Machine Learning Landscape.” Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow, 2nd ed., O’Reilly Media, 2019, www.oreilly.com/library/view/hands-on-machine-learning/9781492032632/ch01.html.
