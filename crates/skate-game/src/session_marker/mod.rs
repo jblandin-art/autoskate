@@ -110,6 +110,7 @@ fn publish_teleport_effect(session: Res<SessionMarker>, effect: Option<ResMut<cr
 fn update(
     mut session: ResMut<SessionMarker>,
     input: Res<ControllerInput>,
+    keys: Res<ButtonInput<KeyCode>>,
     map: Res<CurrentMap>,
     physics: Res<GamePhysics>,
     mut skater: ResMut<SkaterRuntime>,
@@ -122,6 +123,10 @@ fn update(
         return;
     }
     let (modifier, set, held) = input.session_marker_actions();
+    // Keyboard controls are intentionally separate from the retail controller
+    // chord so machine-play setup does not require a gamepad.
+    let keyboard_place = keys.just_pressed(KeyCode::F6);
+    let keyboard_return = keys.just_pressed(KeyCode::F7);
     let pressed = modifier && !session.modifier;
     session.modifier = modifier;
     if session.blocked_until_release {
@@ -162,7 +167,7 @@ fn update(
         && state != 104
         && deck.basis.columns[1][1] > 0.71)
         || (p.state.category_12 == 500 && state == 500);
-    session.can_place = modifier
+    session.can_place = (modifier || keyboard_place)
         && state_allowed
         && p.surface_default_mode != 8
         && validation.check(physics.world(), transform[3]);
@@ -172,7 +177,8 @@ fn update(
         && !matches!(state, 104 | 502);
     session.visible = modifier;
     // A retained Pad publication must not turn one .pressed into repeated sets.
-    if set && session.last_batch != input.consumed_batches {
+    let place_requested = keyboard_place || (set && session.last_batch != input.consumed_batches);
+    if place_requested {
         // sub_82898FC8: every Place Marker press sounds, the place sound when the marker went
         // down, the error sound when it could not.
         if session.can_place {
@@ -199,20 +205,30 @@ fn update(
             .distance(Vec3::from_slice(&m.transform[3][..3]))
     });
     let usable = session.can_return;
+    if keyboard_return && usable && ready {
+        if let Some(target) = session.marker {
+            match return_to_marker(&mut skater, target) {
+                Ok(()) => {
+                    events.write(SessionMarkerEvent {
+                        action: SessionMarkerAction::Returned,
+                    });
+                }
+                Err(e) => {
+                    warn!("Session marker return rejected: {e}");
+                }
+            }
+        }
+    }
     while session.ui_time >= 1. / 60. {
         session.ui_time -= 1. / 60.;
         let step = session.hold.update(held, usable, distance, ready);
         session.progress = step.progress;
         if step.relocate {
             if let Some(target) = session.marker {
-                match skater.player_input.request_teleport(target.transform) {
+                match return_to_marker(&mut skater, target) {
                     Ok(()) => {
                         // sub_82898FC8: the go-to sound in the relocation tick.
                         events.write(SessionMarkerEvent { action: SessionMarkerAction::Returned });
-                        skater.animation.restore_foot_forward(target.foot_forward);
-                        skater
-                            .teleport_state
-                            .request_manual(target.transform, target.on_board);
                     }
                     Err(e) => {
                         warn!("Session marker return rejected: {e}");
@@ -222,4 +238,13 @@ fn update(
             }
         }
     }
+}
+
+fn return_to_marker(skater: &mut SkaterRuntime, target: Marker) -> Result<(), String> {
+    skater.player_input.request_teleport(target.transform)?;
+    skater.animation.restore_foot_forward(target.foot_forward);
+    skater
+        .teleport_state
+        .request_manual(target.transform, target.on_board);
+    Ok(())
 }

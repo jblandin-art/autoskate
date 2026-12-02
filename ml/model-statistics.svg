@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" role="img" aria-labelledby="title description">
+  <title id="title">Continuous model mean absolute error</title>
+  <desc id="description">Nine labeled circles show the overall mean absolute error and errors for each controller output. Lower values are better.</desc>
+  <defs>
+    <radialGradient id="background" cx="50%" cy="35%" r="80%">
+      <stop offset="0" stop-color="#172234"/>
+      <stop offset="1" stop-color="#080d16"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".12"/>
+      <stop offset=".6" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#080d16" stop-opacity=".18"/>
+    </linearGradient>
+    <filter id="shadow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="13"/>
+      <feOffset dy="12"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <g id="overlay">
+      <circle r="114" fill="url(#shine)"/>
+      <circle r="104" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="1"/>
+    </g>
+  </defs>
+  <rect width="1600" height="760" fill="url(#background)"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#f7f9ff" text-anchor="middle">
+    <text x="800" y="60" font-size="29" font-weight="700">Continuous Model Results</text>
+    <text x="800" y="94" font-size="18" fill="#aebdd1">Mean absolute error · lower is better</text>
+    <g font-size="20" font-weight="600">
+      <g transform="translate(160 260)">
+        <circle r="114" fill="#0b5964" stroke="#49d6e0" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/>
+        <text y="-15">Overall MAE</text><text y="35" font-size="36" font-weight="700">0.0538</text>
+      </g>
+      <g transform="translate(480 260)">
+        <circle r="114" fill="#1c4d7b" stroke="#68b7ff" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/>
+        <text y="-15">Left stick X</text><text y="35" font-size="36" font-weight="700">0.1424</text>
+      </g>
+      <g transform="translate(800 260)">
+        <circle r="114" fill="#3c4486" stroke="#a3aaff" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/>
+        <text y="-15">Left stick Y</text><text y="35" font-size="36" font-weight="700">0.1353</text>
+      </g>
+      <g transform="translate(1120 260)">
+        <circle r="114" fill="#603b7c" stroke="#d7a1f2" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/>
+        <text y="-15">Right stick X</text><text y="35" font-size="36" font-weight="700">0.0248</text>
+      </g>
+      <g transform="translate(1440 260)">
+        <circle r="114" fill="#7a365f" stroke="#f08cbd" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/>
+        <text y="-15">Right stick Y</text><text y="35" font-size="36" font-weight="700">0.0222</text>
+      </g>
+      <g transform="translate(320 570)">
+        <circle r="114" fill="#7c3b43" stroke="#ff9a9e" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/>
+        <text y="-15">Push / X button</text><text y="35" font-size="36" font-weight="700">0.0486</text>
+      </g>
+      <g transform="translate(640 570)">
+        <circle r="114" fill="#7c4a27" stroke="#ffb57d" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/>
+        <text y="-15">L2</text><text y="35" font-size="36" font-weight="700">0.0199</text>
+      </g>
+      <g transform="translate(960 570)">
+        <circle r="114" fill="#496327" stroke="#b6df7b" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/>
+        <text y="-15">D-pad Up</text><text y="35" font-size="36" font-weight="700">0.0188</text>
+      </g>
+      <g transform="translate(1280 570)">
+        <circle r="114" fill="#246448" stroke="#79dfa7" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/>
+        <text y="-15">L1</text><text y="35" font-size="36" font-weight="700">0.0181</text>
+      </g>
+    </g>
+  </g>
+</svg>

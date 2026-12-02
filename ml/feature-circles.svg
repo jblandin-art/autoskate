@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="930" viewBox="0 0 1600 930" role="img" aria-labelledby="title description">
+  <title id="title">Machine learning input features</title>
+  <desc id="description">Fifteen labeled, differently colored circles on a dark background, one for each model input feature.</desc>
+  <defs>
+    <radialGradient id="background" cx="50%" cy="35%" r="80%">
+      <stop offset="0" stop-color="#172234"/>
+      <stop offset="1" stop-color="#080d16"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".12"/>
+      <stop offset=".6" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#080d16" stop-opacity=".18"/>
+    </linearGradient>
+    <filter id="shadow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="13"/>
+      <feOffset dy="12"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <g id="overlay">
+      <circle r="114" fill="url(#shine)"/>
+      <circle r="104" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="1"/>
+    </g>
+  </defs>
+  <rect width="1600" height="930" fill="url(#background)"/>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="600" fill="#f7f9ff" text-anchor="middle" dominant-baseline="central">
+    <g transform="translate(160 155)">
+      <circle r="114" fill="#0b5964" stroke="#49d6e0" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>velocity_x</text>
+    </g>
+    <g transform="translate(480 155)">
+      <circle r="114" fill="#1c4d7b" stroke="#68b7ff" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>velocity_y</text>
+    </g>
+    <g transform="translate(800 155)">
+      <circle r="114" fill="#3c4486" stroke="#a3aaff" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>velocity_z</text>
+    </g>
+    <g transform="translate(1120 155)">
+      <circle r="114" fill="#603b7c" stroke="#d7a1f2" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>heading_yaw</text>
+    </g>
+    <g transform="translate(1440 155)">
+      <circle r="114" fill="#7a365f" stroke="#f08cbd" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>airborne</text>
+    </g>
+    <g transform="translate(160 465)">
+      <circle r="114" fill="#7c3b43" stroke="#ff9a9e" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>time_in_air</text>
+    </g>
+    <g transform="translate(480 465)">
+      <circle r="114" fill="#7c4a27" stroke="#ffb57d" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>spin_angle</text>
+    </g>
+    <g transform="translate(800 465)">
+      <circle r="114" fill="#6c5920" stroke="#f1d36d" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>spin_velocity</text>
+    </g>
+    <g transform="translate(1120 465)">
+      <circle r="114" fill="#496327" stroke="#b6df7b" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>state_category</text>
+    </g>
+    <g transform="translate(1440 465)">
+      <circle r="114" fill="#246448" stroke="#79dfa7" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>body_flipping</text>
+    </g>
+    <g transform="translate(160 775)">
+      <circle r="114" fill="#136565" stroke="#72e2d5" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>l2</text>
+    </g>
+    <g transform="translate(480 775)">
+      <circle r="114" fill="#2a587c" stroke="#92cbf8" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>dpad_up</text>
+    </g>
+    <g transform="translate(800 775)">
+      <circle r="114" fill="#494581" stroke="#b4a9fa" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>l1</text>
+    </g>
+    <g transform="translate(1120 775)">
+      <circle r="114" fill="#713e5d" stroke="#ed9ec5" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>right_stick_x</text>
+    </g>
+    <g transform="translate(1440 775)">
+      <circle r="114" fill="#76513a" stroke="#eac096" stroke-width="2.5" filter="url(#shadow)"/><use href="#overlay"/><text>right_stick_y</text>
+    </g>
+  </g>
+</svg>

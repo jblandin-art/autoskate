@@ -1,5 +1,5 @@
 //! Controller-derived state is evaluated on the same fixed gameplay tick.
-use super::{GamePhysics, skater::SkaterRuntime};
+use super::{skater::SkaterRuntime, GamePhysics};
 use crate::input::PublishedTickInput;
 use bevy::prelude::*;
 use skate_core::graph::intents::IntentMap;
@@ -18,6 +18,8 @@ pub(crate) struct PlayerControls {
     /// Named ActionGraph/gesture intents for the current tick (SDK / observation).
     pub named_intents: BTreeMap<String, f32>,
     pub action_intents: IntentMap,
+    pub ml_trick: Option<String>,
+    pub ml_dark_catch: bool,
     pub ticks: u64,
     pub actor_flags: u32,
     pub bumper_state_502: bool,
@@ -38,6 +40,8 @@ impl Default for PlayerControls {
             intents: Vec::new(),
             named_intents: BTreeMap::new(),
             action_intents: IntentMap::new(),
+            ml_trick: None,
+            ml_dark_catch: false,
             ticks: 0,
             actor_flags: 0,
             bumper_state_502: false,
@@ -168,20 +172,23 @@ impl PlayerControls {
                 &self.controller,
                 self.actor_flags,
             ));
-        self.intents.extend(skate_core::input::gameplay_gestures::produce(&self.controller));
-        self.intents.extend(wipeout_intentions::produce(
-            &self.controller,
-            self.actor_flags,
-            physical_capabilities,
-        ).into_iter().map(|mut intent| {
-            // PC bail steering convention: reverse horizontal control at the
-            // intent boundary, before both the graph and SDK publication.
-            // The recovered Skate 3 producer/torque kernels retain their signs.
-            if intent.name == "WipeoutControlX" {
-                intent.value = -intent.value;
-            }
-            intent
-        }));
+        self.intents
+            .extend(skate_core::input::gameplay_gestures::produce(
+                &self.controller,
+            ));
+        self.intents.extend(
+            wipeout_intentions::produce(&self.controller, self.actor_flags, physical_capabilities)
+                .into_iter()
+                .map(|mut intent| {
+                    // PC bail steering convention: reverse horizontal control at the
+                    // intent boundary, before both the graph and SDK publication.
+                    // The recovered Skate 3 producer/torque kernels retain their signs.
+                    if intent.name == "WipeoutControlX" {
+                        intent.value = -intent.value;
+                    }
+                    intent
+                }),
+        );
         self.intents
             .extend(skate_core::input::anticipation_intentions::produce(
                 &self.controller,

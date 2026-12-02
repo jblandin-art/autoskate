@@ -60,6 +60,7 @@ mod game_audio;
 pub(crate) mod world_audio;
 pub(crate) mod ui_audio;
 mod trigger_volumes;
+mod ml_bridge;
 
 fn main() -> bevy::app::AppExit {
     match updater::recover() {
@@ -171,6 +172,7 @@ fn main() -> bevy::app::AppExit {
     eprintln!("REPORT_META stage=renderer_and_app_initialization");
     let mut app = app::build(config, manifest, graphs, physics, skater);
     app.insert_resource(controls);
+    ml_bridge::install(&mut app);
     eprintln!("REPORT_META stage=app_run");
     drop(_startup);
     app.run()

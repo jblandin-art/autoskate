@@ -4,7 +4,7 @@
 mod grind;
 #[path = "animation_phase_packet.rs"]
 mod packet;
-use super::{GamePhysics, PlayerControls, skater::SkaterRuntime};
+use super::{skater::SkaterRuntime, GamePhysics, PlayerControls};
 use crate::{graph_runtime::StockGraphs, skater_animation::AnimationPhysical};
 pub(crate) use packet::{AnimationPhaseOutput, AnimationProfile};
 use skate_core::{
@@ -25,7 +25,7 @@ use skate_core::{
 pub(crate) fn advance(
     physics: &GamePhysics,
     skater: &mut SkaterRuntime,
-    controls: &PlayerControls,
+    controls: &mut PlayerControls,
     graphs: &StockGraphs,
     profile: &AnimationProfile,
 ) -> Result<AnimationPhaseOutput, String> {
@@ -151,7 +151,8 @@ pub(crate) fn advance(
             time_to_land_valid: physical.air.known_air_valid_437 != 0,
             offboard_trajectory_time: physical.off_board.trajectory_time_120,
             offboard_trajectory_valid: physical.off_board.trajectory_valid_331 != 0,
-            trucks_or_deck_contact: physical.collision.flag_3472 != 0 || physical.collision.flag_3475 != 0,
+            trucks_or_deck_contact: physical.collision.flag_3472 != 0
+                || physical.collision.flag_3475 != 0,
             offboard_time_to_land: physical.off_board.scalar_32,
             offboard_air_scalar_92: physical.off_board.scalar_92,
             offboard_air_translation: physical.off_board.vector_96.map(f32::from_bits),
@@ -294,6 +295,14 @@ pub(crate) fn advance(
     // Fill825999F0/8259C260 publishes discrete off-board inputs before the
     // stock ActionGraph. DerivedControllerInput has already advanced once.
     let mut action_intents = controls.action_intents.clone();
+    if let Some(trick) = controls.ml_trick.as_deref() {
+        crate::ml_bridge::apply_trick_command(trick, &mut action_intents);
+    }
+    if controls.ml_dark_catch {
+        action_intents.insert("DarkCatch", 1.0);
+    }
+    controls.ml_trick = None;
+    controls.ml_dark_catch = false;
     for intent in skate_core::input::grind_intentions::produce(&controls.controller) {
         action_intents.insert(intent.name, intent.value);
     }

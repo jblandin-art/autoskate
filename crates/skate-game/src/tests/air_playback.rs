@@ -3,6 +3,59 @@ use super::*;
 use skate_core::player::state::PhysicalStateId;
 
 #[test]
+#[ignore = "requires private stock graphs and animation assets"]
+fn ml_darkcatch_then_dark_late_heelflip_plays_animation() {
+    let root = std::path::PathBuf::from(std::env::var_os("SKATE3_ASSET_ROOT").unwrap());
+    let assets = skate_data::GameAssets::load(&root).unwrap();
+    let graphs = crate::graph_runtime::StockGraphs::load(&root, &assets).unwrap();
+    let difficulty = crate::difficulty::Difficulty::default();
+    let mut physics = GamePhysics::load_with_difficulty(&root, None, difficulty).unwrap();
+    let mut skater = SkaterRuntime::load(&root, &graphs, &physics, difficulty.key()).unwrap();
+    let mut camera = crate::camera::CameraRuntime::load(&root).unwrap();
+    let mut input = crate::input::ControllerInput::default();
+    let mut controls = PlayerControls::load(&root).unwrap();
+    let mut saw_late = false;
+    for tick in 0..220 {
+        input.sample_raw_for_test(skate_core::input::xbox::XboxState {
+            buttons: 0,
+            triggers: [if tick >= 130 && !(152..=160).contains(&tick) { 145 } else { 0 }, 0],
+            left: [0; 2],
+            right: [0; 2],
+        });
+        let mut actions = input.player_actions();
+        controls.update(
+            &mut actions,
+            physics.settings.step.simulation.time_step,
+            physics.settings.input_magnitude_threshold,
+            skater.player_input.physical.scoring.capabilities_204,
+        );
+        controls.publish_gestures(
+            physics.animation_profile.physics_mode,
+            skater.player_input.physical.state.state_16,
+        );
+        if tick == 120 {
+            controls.ml_trick = Some("darkcatch:N_360Hardflip".into());
+        } else if tick == 160 {
+            controls.ml_trick = Some("dark_late_heelflip".into());
+        }
+        controls.ml_dark_catch = (120..=160).contains(&tick);
+        frame::advance(
+            &mut physics,
+            &mut skater,
+            &mut controls,
+            &graphs,
+            &mut actions,
+            true,
+            &mut camera,
+        )
+        .unwrap();
+        let animation = skater.animation.motion.animation.current_name.as_deref();
+        saw_late |= animation == Some("B_DARKTOLIGHT_HEELFLIP");
+    }
+    assert!(saw_late, "ML late command did not start the dark-to-light heelflip");
+}
+
+#[test]
 #[ignore = "requires private stock animation banks and collections"]
 fn stock_push_off_edge_runs_air_and_landing_in_production() {
     roll_off(None);
