@@ -5,6 +5,9 @@ observation per fixed simulation tick over UDP. The external Python process
 returns left-stick and right-stick values, X/push, L2, D-pad Up, L1, and an optional
 categorical trick command.
 Right-stick outputs are zero outside on-board air states.
+Commands below run from the repository root; the game workspace is in
+`skate-3-without-copyright`. See [COMMANDSANDINFO.md](../COMMANDSANDINFO.md) for game setup and
+recording and inference launch commands.
 
 ## Recording
 

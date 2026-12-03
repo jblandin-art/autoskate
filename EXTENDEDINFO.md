@@ -1,5 +1,41 @@
 # Skate 3 - Human Behavior Model
 
+Run every command below in PowerShell from the **repository root**, including
+commands in separate terminals. The game workspace is in
+`skate-3-without-copyright`, and the ML code and recorded data remain in `ml`.
+
+Install the Python dependencies:
+
+```powershell
+python -m pip install -r .\ml\requirements.txt
+```
+
+Build and stage the development game from the repository root:
+
+```powershell
+.\skate-3-without-copyright\BUILD_DEV.bat
+```
+
+`PLAY.bat` launches the staged executable in the game folder's `bin`
+directory; it does not automatically rebuild it. Close the game and repeat
+the build after changing the game code. For a release build, use
+`.\skate-3-without-copyright\BUILD.bat` instead.
+
+See [the game README](skate-3-without-copyright/README.md) for build
+requirements and asset setup. Local game assets are not included in the
+repository.
+
+If the launcher reports that `SKATE3_ASSETS` points to an old location after
+the repository move, clear that override in the game-launching PowerShell
+terminal and run the launch command again:
+
+```powershell
+Remove-Item Env:\SKATE3_ASSETS
+```
+
+This affects only that terminal. If you use a custom asset location, update
+`SKATE3_ASSETS` to its correct path instead.
+
 ## Architecture Decisions
 - Small Neural Network
 - External supervised behavior-cloning pipeline
@@ -48,8 +84,8 @@ F11 - start/stop AI control
 ### Record Human Gameplay
 
 ```powershell
-$env:SKATE_ML_RECORD = "ml\data\human.jsonl"
-cargo run -p skate-game --bin skate3rust
+$env:SKATE_ML_RECORD = Join-Path (Get-Location).Path "ml\data\human.jsonl"
+.\skate-3-without-copyright\PLAY.bat
 ```
 
 Press **F8** to start or stop recording. Delete `ml\data\human.jsonl` before
@@ -58,8 +94,8 @@ recording a fresh demonstration because recording uses append mode.
 ### Clear Human Gameplay Data
 
 ```powershell
-Remove-Item "ml\data\human.jsonl" -Force -ErrorAction SilentlyContinue
-Remove-Item "ml\model.joblib" -Force -ErrorAction SilentlyContinue
+Remove-Item ".\ml\data\human.jsonl" -Force -ErrorAction SilentlyContinue
+Remove-Item ".\ml\model.joblib" -Force -ErrorAction SilentlyContinue
 
 Write-Host "ML dataset and model cleared."
 ```
@@ -67,7 +103,7 @@ Write-Host "ML dataset and model cleared."
 ### Train
 
 ```powershell
-python ml\train.py ml\data\human.jsonl --output ml\model.joblib
+python .\ml\train.py .\ml\data\human.jsonl --output .\ml\model.joblib
 ```
 
 Training fits a continuous regressor for the two stick axes, X, L2, D-pad Up,
@@ -78,18 +114,18 @@ categorical classifier for non-`none` `execute_trick` labels.
 #### Run the agent in a separate terminal
 
 Run the training command above first. It creates `ml\model.joblib`; the agent
-cannot start until that file exists.
+cannot start until that file exists. Open this terminal at the repository root.
 
 ```powershell
-python ml\agent.py ml\model.joblib --listen 127.0.0.1:5005 --minimum-speed 6.2
+python .\ml\agent.py .\ml\model.joblib --listen 127.0.0.1:5005 --minimum-speed 6.2
 ```
 
 #### Run the game in agent mode
 
 ```powershell
 $env:SKATE_ML_AGENT_ADDR = "127.0.0.1:5005"
-$env:SKATE_ML_TRACE = "ml\data\gameplay-trace.log"
-cargo run -p skate-game --bin skate3rust
+$env:SKATE_ML_TRACE = Join-Path (Get-Location).Path "ml\data\gameplay-trace.log"
+.\skate-3-without-copyright\PLAY.bat
 ```
 
 ##### Game Shortcuts

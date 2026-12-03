@@ -133,7 +133,9 @@ try {
     Copy-Item -LiteralPath "$stage/release.json" -Destination (Join-Path $ProjectRoot 'target/release.json')
     # Seed fresh downloads with Skyline only. Mods stay outside release.json:
     # the updater deliberately never owns or overwrites a user's mod packages.
-    $bundledModFiles = @(& git ls-files -- 'mods/Skyline_Drive_Mod/')
+    # Accept both index paths while the workspace move is not yet staged.
+    $bundledModFiles = @(& git ls-files --full-name -- ':(top)mods/Skyline_Drive_Mod/' ':(top)skate-3-without-copyright/mods/Skyline_Drive_Mod/' |
+        ForEach-Object { $_ -replace '^skate-3-without-copyright/', '' } | Sort-Object -Unique)
     if ($LASTEXITCODE -ne 0 -or $bundledModFiles.Count -eq 0) { throw 'Tracked Skyline package missing' }
     foreach ($relative in $bundledModFiles) {
         $destination = Join-Path $stage $relative

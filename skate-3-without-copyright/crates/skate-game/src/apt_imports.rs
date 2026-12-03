@@ -91,21 +91,24 @@ pub fn library_key(file: &str) -> String {
     path.strip_suffix(".apt").unwrap_or(path).to_string()
 }
 
-/// The main checkout's root, also from a git worktree (`.git` is then a file pointing at
-/// `<main>/.git/worktrees/<name>`), so data-gated tests find the local research data and the
-/// installed assets. `SKATE3_MAIN_CHECKOUT` overrides it.
+/// The main checkout's game workspace, including when running from a git worktree.
+/// `SKATE3_MAIN_CHECKOUT` can point to either the checkout or its game workspace.
 #[cfg(test)]
 pub(crate) fn main_checkout() -> std::path::PathBuf {
+    fn game_workspace(root: std::path::PathBuf) -> std::path::PathBuf {
+        let nested = root.join("skate-3-without-copyright");
+        if nested.join("Cargo.toml").is_file() { nested } else { root }
+    }
     if let Ok(path) = std::env::var("SKATE3_MAIN_CHECKOUT") {
-        return path.into();
+        return game_workspace(path.into());
     }
     let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    std::fs::read_to_string(here.join(".git"))
+    std::fs::read_to_string(here.join("../.git"))
         .ok()
         .and_then(|text| {
             let dir = std::path::PathBuf::from(text.trim().strip_prefix("gitdir:")?.trim());
             // <main>/.git/worktrees/<name> -> <main>
-            Some(dir.parent()?.parent()?.parent()?.to_path_buf())
+            Some(game_workspace(dir.parent()?.parent()?.parent()?.to_path_buf()))
         })
         .unwrap_or(here)
 }

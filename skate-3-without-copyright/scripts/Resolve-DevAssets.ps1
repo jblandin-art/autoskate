@@ -4,6 +4,9 @@ function Resolve-DevAssets {
     $override = if ($Assets) { $Assets } else { $env:SKATE3_ASSETS }
     if ($override) {
         if (-not (Test-Path -LiteralPath (Join-Path $override 'private/game.json') -PathType Leaf)) {
+            if (-not $Assets) {
+                throw "SKATE3_ASSETS points to missing prepared assets: $override. Update it or remove it from this PowerShell session to use automatic detection."
+            }
             throw "Prepared assets not found at: $override"
         }
         return (Resolve-Path -LiteralPath $override).ProviderPath

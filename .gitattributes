@@ -1,6 +1,6 @@
 
 # Keep bundled package bytes reproducible across checkouts.
-sdk/examples/** text eol=lf
-sdk/examples/**/*.glb binary
-mods/*.zip binary
-sdk/examples/**/*.wav binary
+skate-3-without-copyright/sdk/examples/** text eol=lf
+skate-3-without-copyright/sdk/examples/**/*.glb binary
+skate-3-without-copyright/mods/*.zip binary
+skate-3-without-copyright/sdk/examples/**/*.wav binary

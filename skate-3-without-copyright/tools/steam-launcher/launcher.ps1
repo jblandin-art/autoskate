@@ -52,13 +52,26 @@ function Get-Version([string]$Id) {
     if (-not $v) { throw "Unknown version '$Id' (see versions.json)" }
     return $v
 }
-function Version-Dir($v) { if ($v.dir -eq '.') { return $Repo }; return (Join-Path $Repo $v.dir) }
+function Version-CheckoutDir($v) {
+    if ($v.dir -eq '.') {
+        if (Test-Path (Join-Path $Repo '.git')) { return $Repo }
+        return (Split-Path $Repo -Parent)
+    }
+    return (Join-Path $Repo $v.dir)
+}
+function Version-Dir($v) {
+    if ($v.dir -eq '.') { return $Repo }
+    $checkout = Version-CheckoutDir $v
+    $nested = Join-Path $checkout 'skate-3-without-copyright'
+    if (Test-Path (Join-Path $nested 'Cargo.toml')) { return $nested }
+    return $checkout
+}
 function Invoke-Git([string]$Dir) { $ErrorActionPreference = 'Continue'; & git.exe -C $Dir @args 2>$null }
 
 # One line of status for a version: built (commit) / needs a build / not set up.
 function Version-Status($v) {
     $d = Version-Dir $v
-    if (-not (Test-Path (Join-Path $d '.git'))) { return 'not set up yet (first launch builds it)' }
+    if (-not (Test-Path (Join-Path (Version-CheckoutDir $v) '.git'))) { return 'not set up yet (first launch builds it)' }
     $exe = Join-Path $d 'bin\skate3rust.exe'
     if (-not (Test-Path $exe)) { return 'not built yet (first launch builds it)' }
     if ($v.dev) { return "built from the working tree ($((Get-Item $exe).LastWriteTime.ToString('MM-dd HH:mm')))" }
@@ -72,14 +85,15 @@ function Version-Status($v) {
 # Makes sure the version's worktree exists, follows its pushed branch and is built. True = ready.
 function Ensure-Version($v) {
     $ErrorActionPreference = 'Continue'
-    $d = Version-Dir $v
-    if (-not (Test-Path (Join-Path $d '.git'))) {
+    $checkout = Version-CheckoutDir $v
+    if (-not (Test-Path (Join-Path $checkout '.git'))) {
         Write-Host "  Setting up $($v.name): new worktree for $($v.branch)..."
-        New-Item -ItemType Directory -Path (Split-Path $d) -Force | Out-Null
+        New-Item -ItemType Directory -Path (Split-Path $checkout) -Force | Out-Null
         & git -C $Repo fetch -q $Remote $v.branch
-        & git -C $Repo worktree add $d $v.branch
+        & git -C $Repo worktree add $checkout $v.branch
         if ($LASTEXITCODE -ne 0) { Write-Host '  Could not create the worktree.' -ForegroundColor Red; return $false }
     }
+    $d = Version-Dir $v
     # Every version shares this checkout's prepared assets (a junction, like the dev setup's own).
     $link = Join-Path $d 'assets'
     if (-not (Test-Path $link)) {

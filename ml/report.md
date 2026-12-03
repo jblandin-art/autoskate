@@ -34,6 +34,10 @@ In terms of data, all data is self recorded. As I play for a 30 minutes or so, w
 
 ![Photo of different features](feature-circles.png)
 
+![Photo of different features](feature-timeline.png)
+
+You can see that L1 and dpad up are always used together at a regular interval. This is expected as this is the game shortcut to go back to a previous location, which I would use at the end of a trick sequence. You can notice a series of tricking through the airborne statistic which regularly shows a change in that state. You can also see L2 being initiated on a regular basis which is always followed by a short or long period of not being airborne. Which makes sense because the grab is how we land. Based on this graph alone, I can see how it would be difficult to learn the everything about the trick sequence from these features. Specifically velocity x, y and z may be far more helpful if they're relative to the skater's facing direction rather than world relative, but as of now they are world relative. You can see with body flipping that it's at a constant zero which is expected because we are not doing any flipping with this play style. The feature should be removed in future iterations. 
+
 ## Preprocessing and Methods
 
 We use two neural network perceptron algorithms with multiple layers in order to tackle this problem. One is a regressor while the other is a classifier. The inputs for the controller have a lot of continous values that we want to capture while coosing what trick we want to do is discrete, hence two algorithms. We've already spoken on why some of the current inputs are present. We use a standard 80/20 test split for the continous-control model (the model that predicts continous inputs like the left and right stick values), whilst the trick classifier model does not have a separate test split. 
